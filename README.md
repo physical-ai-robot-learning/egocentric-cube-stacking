@@ -1,9 +1,13 @@
 # Egocentric Human Demonstrations for Bimanual Cube Stacking
 
-Can bimanual demonstrations recorded by a person wearing a hand-worn gripper train a dual-arm robot? **349 three-cube
-stacking demonstrations → metric wrist poses → the robot's own relative-Cartesian action contract → X-VLA pretraining
-on human data → fine-tuning on robot data → closed-loop execution on a reBot B601**, with every reported number
-checked against its source record.
+A person wearing two instrumented grippers stacked three cubes in six instructed orders. I recorded 349 demonstrations,
+recovered metric wrist trajectories and expressed both hands’ actions in the dual-arm reBot’s coordinate system.
+After X-VLA pretraining on human motion and fine-tuning on 312 robot episodes, the operator observed the robot complete
+three-cube stacks in closed loop. Those runs have no video or trial denominator. The quantitative result below comes
+from a separate offline evaluation.
+
+Of the 349 recordings, 259 passed synchronization and quality checks. The split kept each source episode intact:
+233 training episodes and 26 held out. [Dataset and filtering](docs/results.md#dataset) · [Episode split](results/split_index.json) · [Human demonstration clips](docs/results.md#demonstration-videos)
 
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial-orange.svg)](LICENSE)
 
