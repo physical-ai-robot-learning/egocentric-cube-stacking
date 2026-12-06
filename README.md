@@ -1,6 +1,6 @@
 # Teaching a two-arm robot to stack cubes from wearable demonstrations
 
-I collected 349 human demonstrations of six stacking orders, reconstructed metric wrist motion from video and IMUs, and converted those trajectories into targets for a dual-arm reBot. I tested two possible explanations for better predictions: the robot could use more of the human motion after retargeting, or a predictor could score well simply by holding still. [Cross-embodiment cube stacking (PDF)](report/report_en.pdf) · [Episode manifest](results/episode_manifest.csv)
+I collected 349 human demonstrations of six stacking orders, reconstructed metric wrist motion from video and IMUs, and converted those trajectories into targets for a dual-arm reBot. I tested two possible explanations for better predictions: the robot could use more of the human motion after retargeting, or a predictor could score well simply by holding still. [Cross-embodiment cube stacking (PDF)](report/report_en.pdf) · [Demonstration-to-robot pipeline](report/report_en.md#from-handumi-demonstration-to-robot-actions) · [Episode manifest](results/episode_manifest.csv)
 
 ![Three human cube-stacking demonstrations captured with wearable grippers](media/demo_three_orders.gif)
 
