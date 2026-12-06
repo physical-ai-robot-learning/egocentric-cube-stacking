@@ -3,8 +3,37 @@ import csv
 import json
 from collections import Counter
 from pathlib import Path
+from statistics import median
+from math import isclose, isfinite
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
+
+
+def check_arm_errors(evaluation):
+    """Recover the two step-30 medians from the released per-arm errors."""
+    path = Path(__file__).parent / "evidence" / "cube_k30.csv"
+    with path.open(newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    arms = Counter((row["anchor"], row["arm"]) for row in rows)
+    anchors = {row["anchor"] for row in rows}
+    assert len(anchors) == evaluation["samples"] == 399
+    assert len(arms) == len(rows) == 2 * len(anchors)
+    assert all((anchor, arm) in arms for anchor in anchors for arm in ("L", "R"))
+    assert all(row["motion_tcp"] in {"0", "1"} for row in rows)
+    moving = [row for row in rows if row["motion_tcp"] == "1"]
+    assert Counter(row["arm"] for row in moving) == {"L": 103, "R": 84}
+    print("Verified step-30 medians from individual arm errors (degrees)")
+    for name, population in [("all_samples", rows), ("motion_tcp", moving)]:
+        record = evaluation[name]["k30"]
+        assert record["n"] == len(population)
+        scores = []
+        for key in ["joint_mae_deg", "zero_action_mae_deg"]:
+            errors = [float(row[key]) for row in population]
+            assert all(isfinite(v) and v >= 0 for v in errors)
+            score = median(errors)
+            assert isclose(score, record[key], rel_tol=1e-6, abs_tol=1e-6)
+            scores.append(score)
+        print(f"{name}: n={len(population)}, model={scores[0]:.6f}, hold={scores[1]:.6f}")
 
 
 def main():
@@ -17,7 +46,8 @@ def main():
         groups = [counts[order, split] for split in ("train", "val", "")]
         print(order, sum(groups), *groups, sep="    ")
     evaluation = json.loads((RESULTS / "eval" / "300000.json").read_text())
-    print("population  arms  median_TCP_mm  model_joint_MAE_deg  hold_joint_MAE_deg")
+    check_arm_errors(evaluation)
+    print("population  arms  median_TCP_mm  median_model_arm_MAE_deg  median_hold_arm_MAE_deg")
     for population in ("all_samples", "motion_tcp", "motion_joint"):
         record = evaluation[population]["k30"]
         print(population, record["n"], round(record["fk_mm_p50"], 2),

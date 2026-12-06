@@ -4,7 +4,7 @@ Jeong Hwan Lee · Technical report · 6 December 2026
 
 ## Abstract
 
-Which parts of a wearable stacking demonstration transfer to a dual-arm robot? I collected 349 episodes in six stacking orders, reconstructed metric wrist poses and tested a calibrated retargeting procedure against held-out robot postures. On 1,229 fixed candidate segments, the usable count rose from 449 to 689 and the median nearest-posture distance fell from 1.494 to 0.272 rad. I then compared a learned action forecast with holding the current joints fixed. On all 798 held-out arm samples, persistence had lower joint error (0.51° versus 0.97°). On the 187 moving samples, the model had lower error (6.59° versus 8.68°). Human pretraining improved early optimization on 30 robot demonstrations, with the loss ratio approaching one late in training. Full three-cube stacks were observed with a separate robot-fine-tuned policy. A matched physical comparison remains open.
+Which parts of a wearable stacking demonstration transfer to a dual-arm robot? I collected 349 episodes in six stacking orders, reconstructed metric wrist poses and tested a calibrated retargeting procedure against held-out robot postures. On 1,229 fixed candidate segments, the usable count rose from 449 to 689 and the median nearest-posture distance fell from 1.494 to 0.272 rad. I then compared a learned action forecast with holding the current joints fixed. Across all 798 held-out arms, the median six-joint error favored persistence (0.51° versus 0.97°). On the 187 moving arms, the median favored the model (6.59° versus 8.68°). Human pretraining improved early optimization on 30 robot demonstrations, with the loss ratio approaching one late in training. Full three-cube stacks were observed with a separate robot-fine-tuned policy. A matched physical comparison remains open.
 
 **Keywords.** Cross-embodiment learning · imitation learning · retargeting · bimanual manipulation
 
@@ -128,7 +128,15 @@ $$
 \widehat q^{\rm hold}_{t+k}=q_t,\qquad E_k=\frac{1}{J}\sum_{j=1}^{J}\left|\widehat q_{t+k,j}-q_{t+k,j}\right|.
 $$
 
-A baseline that holds the current joints fixed is unusually informative for stacking. It is a valid control action throughout a pause and is exactly wrong when an arm must move. At horizon 30, policy and baseline joint MAE were 0.97° and 0.51° across all samples. In the moving subset they were 6.59° and 8.68°. Conditioning on motion reverses the ranking and yields an approximately 24% relative reduction against the stationary baseline. These errors are expressed in joint angles. Table III reports endpoint distances in millimeters. [18]
+### How the evaluator aggregates joint error
+
+For each of 399 held-out anchors, the evaluator forms one error for each arm. At the specified horizon it subtracts the demonstrated joint displacement from the forecast, takes the absolute value for each of six arm joints, averages the six values and converts radians to degrees. The stationary comparator uses a zero displacement for every joint. Jaw opening is excluded. The evaluator then takes the median of the arm-level errors in each population. The moving-arm mask uses the demonstrated TCP displacement at horizon 30 (at least 20 mm), separately for each arm, and applies the same mask to both predictors. [18, 19]
+
+An independent calculation from the archived forecasts and reference motions recovered the saved model and stationary scores for both populations at horizons 1, 4, 8, 16 and 30. The 399 anchors came from 57 segments. Of the 187 moving arms, 103 were left arms and 84 were right arms. The released 798-row table reproduces the step-30 medians with the Python standard library. [18, 20, 19]
+
+These two aggregation steps explain why the overall and moving-arm numbers cannot be averaged together. If 8.675° were an arithmetic mean on the 187 moving arms, their contribution alone would put the 798-arm mean at or above 2.03°. The reported overall median, 0.506°, obeys a different rule. With an even sample size the evaluator averages the two central ordered values. [18, 19]
+
+A baseline that holds the current joints fixed is unusually informative for stacking. It is a valid control action throughout a pause and is exactly wrong when an arm must move. At horizon 30, the median arm-level error was 0.97° for the policy and 0.51° for holding still over 798 arms. On the 187 moving arms the medians were 6.59° and 8.68°. Conditioning on motion reverses the ranking and yields an approximately 24% relative reduction against the stationary baseline. These errors are expressed in joint angles. Table III reports endpoint distances in millimeters. [18]
 
 **Table IV. Tests of alternative explanations.** Alternative interpretations and the tests available in the record. [18, 5]
 
@@ -142,7 +150,7 @@ The prompt-swap experiment measured 4.8 mm of spread over six prompts against ap
 
 ## Cartesian actions and low-data robot adaptation
 
-The later pipeline substituted relative Cartesian targets for pseudo-joints. This made it possible to probe kinematic and visual transfer separately. On the archived kinematics analysis, position-only reachability of human poses exceeded 99% for both arms, while full-pose feasibility fell to 72.3% on the left and 74.6% on the right. A deployed IK configuration with the wrist joint locked also struggled on the robot's own poses. A position-only reachability score therefore obscures orientation and implementation constraints. [19, 5]
+The later pipeline substituted relative Cartesian targets for pseudo-joints. This made it possible to probe kinematic and visual transfer separately. On the archived kinematics analysis, position-only reachability of human poses exceeded 99% for both arms, while full-pose feasibility fell to 72.3% on the left and 74.6% on the right. A deployed IK configuration with the wrist joint locked also struggled on the robot's own poses. A position-only reachability score therefore obscures orientation and implementation constraints. [21, 5]
 
 ![Training-loss ratios to the scratch comparator for two human pretraining checkpoints](figures/learning.png)
 
@@ -154,19 +162,19 @@ In a separate single-seed study on 312 robot episodes, early training loss at st
 
 ### A controlled comparison of motion, appearance and initialization
 
-The held-out predictions allow a check of how much the persistence conclusion depends on the motion criterion. The tool-displacement gate at horizon 30 retains 187 arms. A separate joint-motion gate retains 296. In the latter group, the model’s joint MAE is 4.31°, compared with 5.26° for holding still. These groups overlap. Agreement in the direction of the result supplies a sensitivity check on the original claim while avoiding an unsupported claim of replication. The joint-error comparison includes the full sample as its reference population (Fig. 7). [18]
+The held-out predictions allow a check of how much the persistence conclusion depends on the motion criterion. The tool-displacement gate at horizon 30 retains 187 arms. A separate joint-motion gate retains 296. In the latter group, the median arm-level error for the model is 4.31°, compared with 5.26° for holding still. These groups overlap. Agreement in the direction of the result supplies a sensitivity check on the original claim while avoiding an unsupported claim of replication. The joint-error comparison includes the full sample as its reference population (Fig. 7). [18]
 
-![Reported joint-angle error for the learned forecast and the stationary comparator at the same horizon](figures/conditions.png)
+![Median of arm-level six-joint errors for the learned forecast and the stationary comparator at the same horizon](figures/conditions.png)
 
-**Figure 7.** Reported joint-angle error for the learned forecast and the stationary comparator at the same horizon. The category labels give the number of arm samples. The two motion subsets need not coincide. [18]
+**Figure 7.** Median of arm-level six-joint errors for the learned forecast and the stationary comparator at the same horizon. The category labels give the number of arm samples. The two motion subsets need not coincide. [18]
 
-Could the ranking reversal be peculiar to the final checkpoint? I repeated the horizon-30 comparison at every saved 10,000-step interval, including the separate gated exports for the first six checkpoints. At all 30 checkpoints the stored joint-error statistic favored holding still over the full sample and favored the learned predictor on the 187 moving arms. The moving-arm reduction relative to holding still ranged from 11.8% to 25.2%. These are repeated evaluations along one training run on the same evaluation design. They measure sensitivity to checkpoint choice and supply no independent training seeds. [18, 20]
+Could the ranking reversal be peculiar to the final checkpoint? I repeated the horizon-30 comparison at every saved 10,000-step interval, including the separate gated exports for the first six checkpoints. At all 30 checkpoints the stored joint-error statistic favored holding still over the full sample and favored the learned predictor on the 187 moving arms. The moving-arm reduction relative to holding still ranged from 11.8% to 25.2%. These are repeated evaluations along one training run on the same evaluation design. They measure sensitivity to checkpoint choice and supply no independent training seeds. [18, 19]
 
 The image/state swap tests address a different failure. In the archived fixed-input diagnostic, forecasts with human images had motion-direction cosine between 0.66 and 0.94, while the range with robot images was −0.25 to 0.49. Separately, the ego-only model on robot frames scored −0.05 and −0.03 for the two arms at horizon eight, where the robot-trained model scored 0.81 and 0.77 on its training frames. These measurements are archived diagnostics, not held-out hardware outcomes. They nevertheless identify the appearance channel as an obstacle even before autonomous grasping is attempted. [5]
 
 The comparison on 150 robot episodes is informative for a different reason. A paired bootstrap of the ten evaluation episodes gave a 10.0% reduction on the geometric score, with a reported interval of 5.6–14.7% in favor of human initialization. The interval for improvement on moving-arm joint error included zero. All ten episodes appeared in the fine-tuning sets. Even a narrow interval for the first comparison quantifies variability of fit on these ten episodes. A transfer claim would additionally require new robot episodes or counted physical attempts with matched starting states. [5]
 
-An additional check traced anomalous Cartesian jumps backward through conversion. There were 811 gaps in time among 829 apparent jumps above 100 mm. In rows contiguous in time, the ratio of the scaled camera-translation jump to the tool-pose jump was near one at the median of the diagnosed raw events. Rotations at these events were usually small (median 2.7°). That combination points to the reconstructed translation as the main source of the observed jumps. Of the 55 very fast raw steps, 50 stayed displaced and five returned immediately. Treating them all as isolated spikes would handle the two cases inappropriately. The distinction matters if adjacent rows are used as a velocity label or to decide which action chunks should train the model. [21]
+An additional check traced anomalous Cartesian jumps backward through conversion. There were 811 gaps in time among 829 apparent jumps above 100 mm. In rows contiguous in time, the ratio of the scaled camera-translation jump to the tool-pose jump was near one at the median of the diagnosed raw events. Rotations at these events were usually small (median 2.7°). That combination points to the reconstructed translation as the main source of the observed jumps. Of the 55 very fast raw steps, 50 stayed displaced and five returned immediately. Treating them all as isolated spikes would handle the two cases inappropriately. The distinction matters if adjacent rows are used as a velocity label or to decide which action chunks should train the model. [22]
 
 ## Hardware execution and a single-arm approach study
 
@@ -201,7 +209,7 @@ Wearable demonstrations supported measurable bimanual trajectory prediction and 
 
 ## Data and code availability
 
-The episode manifest, split, held-out predictions, retargeting measurements, fine-tuning summaries and hardware cycle ledger are public. Raw demonstration datasets and trained checkpoints are unpublished. Research access to implementation may be requested through the repository. [15, 14, 18, 3, 4, 9] The accompanying script reproduces the quantitative comparisons from those files. [20]
+The episode manifest, split, held-out predictions, retargeting measurements, fine-tuning summaries and hardware cycle ledger are public. Raw demonstration datasets and trained checkpoints are unpublished. Research access to implementation may be requested through the repository. [15, 14, 18, 3, 4, 9] The accompanying script reproduces the quantitative comparisons from those files. [19]
 
 ## References
 
@@ -241,8 +249,10 @@ The episode manifest, split, held-out predictions, retargeting measurements, fin
 
 18. [J. H. Lee, “Held-out evaluation of the 300k-step stacking model,” project record, 2026.](https://github.com/physical-ai-robot-learning/egocentric-cube-stacking/blob/main/results/eval/300000.json)
 
-19. [J. H. Lee, “Wearable and robot trajectory kinematics,” project record, 2026.](https://github.com/physical-ai-robot-learning/egocentric-cube-stacking/blob/main/results/v3/ego_vs_robot/kinematic_summary.json)
+19. [J. H. Lee, “Python script reproducing numerical comparisons from the public records,” project record, 2026.](https://github.com/physical-ai-robot-learning/egocentric-cube-stacking/blob/main/report/reproduce_tables.py)
 
-20. [J. H. Lee, “Python script reproducing numerical comparisons from the public records,” project record, 2026.](https://github.com/physical-ai-robot-learning/egocentric-cube-stacking/blob/main/report/reproduce_tables.py)
+20. [J. H. Lee, “Independent checkpoint audit and per-arm joint-error aggregation,” project record, 2026.](https://github.com/physical-ai-robot-learning/egocentric-cube-stacking/blob/main/report/evidence/README.md)
 
-21. [J. H. Lee, “Timestamp gaps and raw SLAM jumps in the Cartesian corpus,” project record, 2026.](https://github.com/physical-ai-robot-learning/egocentric-cube-stacking/blob/main/results/v3/state_jump/STATE_JUMP_ROOT_CAUSE.md)
+21. [J. H. Lee, “Wearable and robot trajectory kinematics,” project record, 2026.](https://github.com/physical-ai-robot-learning/egocentric-cube-stacking/blob/main/results/v3/ego_vs_robot/kinematic_summary.json)
+
+22. [J. H. Lee, “Timestamp gaps and raw SLAM jumps in the Cartesian corpus,” project record, 2026.](https://github.com/physical-ai-robot-learning/egocentric-cube-stacking/blob/main/results/v3/state_jump/STATE_JUMP_ROOT_CAUSE.md)

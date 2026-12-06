@@ -12,11 +12,13 @@ Human demonstrations, 2× playback. Two clips come from training episodes and on
 | Experimental decision | What it established |
 |---|---|
 | I calibrated the human-to-robot conversion on 30 robot episodes and reserved the other 120 for the posture comparison. | Of the same 1,229 candidate human segments, 449 passed the original conversion and 689 passed the calibrated version. Median distance to a held-out robot posture fell from 1.494 to 0.272 rad. [Retargeting comparison](results/retarget_v2/compare_R30_heldout.json) |
-| I evaluated a stationary predictor and an X-VLA checkpoint at the same future time. | On all 798 arm samples, holding still had lower joint error (0.51° versus 0.97°). On the 187 moving samples, the learned policy had lower error (6.59° versus 8.68°). [Held-out scores](results/eval/300000.json) |
+| I evaluated a stationary predictor and an X-VLA checkpoint at the same future time. | On all 798 arm samples, holding still had lower median arm-level error (0.51° versus 0.97°). On the 187 moving samples, the learned policy had lower error (6.59° versus 8.68°). [Held-out scores](results/eval/300000.json) |
 | I compared human-pretrained and scratch initializations on the same 30 robot demonstrations. | Early training loss for the 300k human initialization was 0.493 times scratch and reached 0.998 times scratch at 250k–300k robot updates. The later full stacks were operator observations on a separate 312-episode training set. [Matched training windows](results/v4/r30_ablation_summary.json) · [Physical evidence](docs/FINAL_CLAIMS.md) |
 | I switched to relative Cartesian actions, probed camera appearance with image/state swaps and tested a single-arm approach in a calibrated task frame. | The ego-only model lost motion direction on robot images. Table-aware conversion accepted 86/107 single-arm segments. The 192 approach sessions logged stop reasons. [Diagnostics and approach study](docs/FINAL_CLAIMS.md) |
 
 I adapted BrikHMP18’s HandUMI with wrist IMUs, firmware and three modified parts. The collector and metric retargeting connect that rig to the robot. [Hardware attribution](#hardware-and-attribution) · [Reproduce the comparisons](report/reproduce_tables.py)
+
+Each arm contributes the mean absolute displacement error over its six joints. The published score is the **median across arms**. The motion filter retains arms whose demonstrated tool moves at least 20 mm by step 30 (103 left, 84 right). Recomputing from archived forecasts and reference motions reproduced both population scores at five horizons. [798 arm-level errors and aggregation check](report/evidence/README.md)
 
 The model's advantage on moving arms recurred across the full training archive. At 30 of 30 saved checkpoints, holding still had lower reported joint error on the full sample and higher error on the moving subset. The error reduction on moving arms ranged from 11.8% to 25.2%. These checkpoints belong to one training run. [Reproduce with Python](report/reproduce_tables.py) · [Held-out evaluation files](results/eval/)
 
@@ -56,7 +58,7 @@ Headline offline numbers (26 held-out episodes, final 300k checkpoint; dataset, 
 | | all arm-samples (798) | moving, TCP ≥ 20 mm by k=30 (187) |
 |---|---|---|
 | median TCP error, k=1 / k=30 | 1.5 / 5.7 mm | 11.2 / 39.9 mm |
-| joint MAE k=30 (zero-motion predictor) | 0.97° (0.51°) | 6.59° (8.68°) |
+| median arm-level six-joint error at k=30 (hold-still baseline) | 0.97° (0.51°) | 6.59° (8.68°) |
 | TCP direction cosine, k=30 | 0.81 | 0.90 |
 
 ### What this repository does not show
