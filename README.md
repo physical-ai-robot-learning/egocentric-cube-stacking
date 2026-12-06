@@ -1,25 +1,28 @@
 # Teaching a two-arm robot to stack cubes from wearable demonstrations
 
-I recorded a person stacking three cubes in six orders, reconstructed the motion of both wrists and converted it into actions for a dual-arm reBot. The project asks which parts of a human demonstration transfer when the camera viewpoint and arm kinematics change. [Paper on cross-embodiment cube stacking (PDF)](report/report_en.pdf) · [Dataset and evaluation](docs/results.md)
+I collected 349 human demonstrations of six stacking orders, reconstructed metric wrist motion from video and IMUs, and converted those trajectories into targets for a dual-arm reBot. I tested two possible explanations for better predictions: the robot could use more of the human motion after retargeting, or a predictor could score well simply by holding still. [Cross-embodiment cube stacking (PDF)](report/report_en.pdf) · [Episode manifest](results/episode_manifest.csv)
 
 ![Three human cube-stacking demonstrations captured with wearable grippers](media/demo_three_orders.gif)
 
 Human demonstrations, 2× playback. Two clips come from training episodes and one from a held-out episode. The public footage documents the source of the training labels. [Sample episodes](docs/results.md#sample-data)
+
+<a id="research-progression"></a>
+## Experiments I ran
+
+| Experimental decision | What it established |
+|---|---|
+| I calibrated the human-to-robot conversion on 30 robot episodes and reserved the other 120 for the posture comparison. | Of the same 1,229 candidate human segments, 449 passed the original conversion and 689 passed the calibrated version. Median distance to a held-out robot posture fell from 1.494 to 0.272 rad. [Retargeting comparison](results/retarget_v2/compare_R30_heldout.json) |
+| I evaluated a stationary predictor and an X-VLA checkpoint at the same future time. | On all 798 arm samples, holding still had lower joint error (0.51° versus 0.97°). On the 187 moving samples, the learned policy had lower error (6.59° versus 8.68°). [Held-out scores](results/eval/300000.json) |
+| I compared human-pretrained and scratch initializations on the same 30 robot demonstrations. | Early training loss for the 300k human initialization was 0.493 times scratch and reached 0.998 times scratch at 250k–300k robot updates. The later full stacks were operator observations on a separate 312-episode training set. [Matched training windows](results/v4/r30_ablation_summary.json) · [Physical evidence](docs/FINAL_CLAIMS.md) |
+| I switched to relative Cartesian actions, probed camera appearance with image/state swaps and tested a single-arm approach in a calibrated task frame. | The ego-only model lost motion direction on robot images. Table-aware conversion accepted 86/107 single-arm segments. The 192 approach sessions logged stop reasons. [Diagnostics and approach study](docs/FINAL_CLAIMS.md) |
+
+I adapted BrikHMP18’s HandUMI with wrist IMUs, firmware and three modified parts. The collector and metric retargeting connect that rig to the robot. [Hardware attribution](#hardware-and-attribution) · [Reproduce the comparisons](report/reproduce_tables.py)
 
 ## Reading guide
 
 [Result and status](#result-and-status) · [What stage 1 produces: arm trajectories from wrist-camera SLAM](#what-stage-1-produces-arm-trajectories-from-wrist-camera-slam) · [Results, limitations and history](#results-limitations-and-history) · [Hardware and attribution](#hardware-and-attribution) · [What is in this repository](#what-is-in-this-repository)
 
 [Code availability](#code-availability) · [License, acknowledgements and citation](#license-acknowledgements-and-citation)
-
-## Research progression
-
-| Study | What changed and what was learned |
-|---|---|
-| Metric pose and retargeting | Wrist-camera SLAM and inertial scale estimation produce metric TCP trajectories. Calibrating the retargeting against a small robot set raised the usable segment fraction from 36.5% to 56.1% of 1,229 candidates. The held-out robot posture comparison was disjoint from calibration. [Retargeting record](results/retarget_v2/compare_R30_heldout.json) |
-| Relative Cartesian actions | Moving from pseudo-joints to relative Cartesian actions made it possible to probe camera-domain mismatch separately from IK. The ego-only model failed to preserve motion direction on robot images. Image/state swaps identified a strong dependence on camera appearance. [Diagnostics](docs/FINAL_CLAIMS.md) |
-| Low-data transfer | In the 30-robot-episode experiment, initialization from the 300k-step wearable checkpoint gave a training-loss ratio of 0.493 to scratch at 1k–5k steps and 0.914 at 100k–150k. These are matched training windows. The experiment has no held-out or closed-loop comparison. [Ablation](results/v4/r30_ablation_summary.json) |
-| Single-arm approach sub-study | Calibration defined a shared task frame and aligned the robot wrist camera to the TCP. Table-aware conversion accepted 86 of 107 candidate segments. The 192 logged approach sessions recorded stop reasons, leaving task outcomes unknown. [Calibration, conversion and hardware evidence](docs/FINAL_CLAIMS.md) |
 
 ## Result and status
 
@@ -118,7 +121,7 @@ on 10-29 as torque-off jaw encoders ([egocentric-garment-manipulation](https://g
 
 ## Code availability
 
-This public version contains documentation, the technical report and media only. The source code (HandUMI collector,
+This release includes the episode manifest, evaluation records, [reanalysis script](report/reproduce_tables.py), hardware files, reports and recordings. The source code (HandUMI collector,
 wrist-pose pipeline with MASt3R-SLAM and IMU metric scale, human-to-robot data builders, X-VLA training, robot
 deployment) is not publicly released. Research access may be considered upon reasonable request (please open an
 issue in this repository). Every number in the previous technical report was checked against its source file by a script

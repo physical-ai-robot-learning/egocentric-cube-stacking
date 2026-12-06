@@ -22,6 +22,11 @@ def main():
         record = evaluation[population]["k30"]
         print(population, record["n"], round(record["fk_mm_p50"], 2),
               round(record["joint_mae_deg"], 2), round(record["zero_action_mae_deg"], 2))
+    retarget = json.loads((RESULTS / "retarget_v2" / "compare_R30_heldout.json").read_text())
+    task_relative = retarget["tr"]
+    matched = task_relative["v2"]
+    print("task-relative retargeting: candidate segments, retained, recovered, lost")
+    print(task_relative["segments"], matched["both"], matched["only_v2"], matched["only_v1"])
     ratios = json.loads((RESULTS / "v4" / "r30_ablation_summary.json").read_text())
     print("training window   100k / scratch   300k / scratch")
     for window, values in ratios["ratio_vs_scratch"].items():
