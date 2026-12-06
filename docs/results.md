@@ -98,17 +98,14 @@ published (see [Sample data](#sample-data)).
 
 ## Reports
 
-| Report | English | 한국어 | Full-length version |
-|---|---|---|---|
-| **Technical report (v5.2, one document, 15 pp; v5.2 = v5 with the code map updated to the 11-05 layout)** | [`report/report_en.pdf`](../report/report_en.pdf) | [`report/report_ko.pdf`](../report/report_ko.pdf) | (is the full report) |
-| Part I: three-cube stacking (bimanual), 4 pp | [`report/archive/part1_stacking_en.pdf`](../report/archive/part1_stacking_en.pdf) | [`report/archive/part1_stacking_ko.pdf`](../report/archive/part1_stacking_ko.pdf) | `report/archive/part1_stacking_{en,ko}_full.pdf` (11 pp, v4.1) |
-| Part II: single-arm approach to a cube, 2 pp | [`report/archive/part2_approach_en.pdf`](../report/archive/part2_approach_en.pdf) | [`report/archive/part2_approach_ko.pdf`](../report/archive/part2_approach_ko.pdf) | `report/archive/part2_approach_{en,ko}_full.pdf` (5 pp) |
-| Methods and pipeline (how every stage works), 6 pp | [`report/archive/methods_en.pdf`](../report/archive/methods_en.pdf) | [`report/archive/methods_ko.pdf`](../report/archive/methods_ko.pdf) | — |
+The [current English manuscript](../report/report_en.pdf) covers wearable capture, retargeting, held-out motion prediction, robot fine-tuning and physical observations. The [report index](../report/README.md) includes its editable source.
 
-The v5.2 technical report is the main document. The earlier split documents remain in `report/archive/` (short and
-full-length versions). The LaTeX
-sources and figure scripts are part of the non-public code. The v3 single report is also in `report/archive/`. The claims checker (`analysis/verify_claims.py`, available with the code) also checks that every value required in the full-length reports appears in the v5 report.
-All reports now cite the upstream HandUMI hardware repository.
+| Historical study | English edition | Full edition |
+|---|---|---|
+| Bimanual three-cube stacking | [Part I](../report/archive/part1_stacking_en.pdf) | [Part I, full](../report/archive/part1_stacking_en_full.pdf) |
+| Single-arm cube approach | [Part II](../report/archive/part2_approach_en.pdf) | [Part II, full](../report/archive/part2_approach_en_full.pdf) |
+| Methods and pipeline | [Methods](../report/archive/methods_en.pdf) | |
+
 The Part I full version 4.1 (2026-10-12) adds Sec. III, *HandUMI hardware*: the upstream HandUMI project (murobotics-ai/handumi-hw by BrikHMP18,
 formerly robonet-ai; we built `e58de33` and forked handumi-sw at `33cc437`, the fork not used for the reported data), print and electronics, our deviations (no VR tracking, added Teensy 4.1 + ICM-42688-P wrist IMU, fixed-focus head
 C922), our three modified parts (Fig. 2, `report/figures/make_fig10_handumi_mods.py`) and device-identity pitfalls. The hardware
@@ -125,7 +122,7 @@ retargeting with a Cartesian conversion that matches the robot's own action cont
 robot ([Update v3](history.md#update-v3-cartesian-ego-pretraining-and-transfer)). Version 4 (7 October 2026) adds a 30-episode
 low-data ablation and splits the write-up into two reports, each in English and Korean
 ([Update v4](history.md#update-v4-two-reports-r30-ablation-and-single-arm-approach)). Version 5 (12 October 2026) merges everything
-into **one technical report**: [`report/report_en.pdf`](../report/report_en.pdf) ([한국어](../report/report_ko.pdf)), 15 pages
+into **one technical report**: [English v5 edition](https://github.com/physical-ai-robot-learning/egocentric-cube-stacking/blob/d1fbe7a7a1b96de9d4be2f79d95d3377965ea99d/report/report_en.pdf), 15 pages
 covering hardware, every pipeline stage, all results and their limits, with no result changed. Earlier states are tagged
 `report-v2-2026-09-30` and `report-v3-2026-10-04`.
 

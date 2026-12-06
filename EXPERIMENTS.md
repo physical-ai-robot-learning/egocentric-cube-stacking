@@ -15,7 +15,7 @@ Of the 349 recordings, 259 passed synchronization and quality checks. The split 
 
 Part of **[physical-ai-robot-learning](https://github.com/physical-ai-robot-learning)** — Physical AI / robot learning projects.
 
-**Technical report:** [`report/report_en.pdf`](https://github.com/physical-ai-robot-learning/egocentric-cube-stacking/blob/d1fbe7a7a1b96de9d4be2f79d95d3377965ea99d/report/report_en.pdf) ([한국어](https://github.com/physical-ai-robot-learning/egocentric-cube-stacking/blob/d1fbe7a7a1b96de9d4be2f79d95d3377965ea99d/report/report_ko.pdf)) ·
+**Technical report:** [`report/report_en.pdf`](https://github.com/physical-ai-robot-learning/egocentric-cube-stacking/blob/d1fbe7a7a1b96de9d4be2f79d95d3377965ea99d/report/report_en.pdf) ·
 **Results and dataset:** [`docs/results.md`](docs/results.md) ·
 **Claims check:** `736 claims checked, 0 failed.` ([Code availability](#code-availability)) ·
 **Hardware:** HandUMI is **BrikHMP18's open-source design** ([murobotics-ai/handumi-hw](https://github.com/murobotics-ai/handumi-hw)), **not ours**
@@ -84,8 +84,7 @@ training need a GPU node; deployment needs the robot.
 ## What is in this repository
 
 - `README.md`: this page.
-- [`report/`](report/): the technical report v5.2 as PDF, [English](https://github.com/physical-ai-robot-learning/egocentric-cube-stacking/blob/d1fbe7a7a1b96de9d4be2f79d95d3377965ea99d/report/report_en.pdf) and
-  [한국어](https://github.com/physical-ai-robot-learning/egocentric-cube-stacking/blob/d1fbe7a7a1b96de9d4be2f79d95d3377965ea99d/report/report_ko.pdf), plus the earlier split documents in [`report/archive/`](report/archive/).
+- [`report/`](report/): the technical report v5.2 as PDF, [English](https://github.com/physical-ai-robot-learning/egocentric-cube-stacking/blob/d1fbe7a7a1b96de9d4be2f79d95d3377965ea99d/report/report_en.pdf), plus the earlier split documents in [`report/archive/`](report/archive/).
 - [`media/`](media/): the demonstration GIF, the MASt3R-SLAM wrist-trajectory videos and the head-camera videos of
   three sample episodes.
 - [`docs/`](docs/): results and dataset ([`docs/results.md`](docs/results.md)), release history
