@@ -156,15 +156,17 @@ In a separate single-seed study on 312 robot episodes, early training loss at st
 
 The held-out predictions allow a check of how much the persistence conclusion depends on the motion criterion. The tool-displacement gate at horizon 30 retains 187 arms. A separate joint-motion gate retains 296. In the latter group, the model’s joint MAE is 4.31°, compared with 5.26° for holding still. These groups overlap. Agreement in the direction of the result supplies a sensitivity check on the original claim while avoiding an unsupported claim of replication. The joint-error comparison includes the full sample as its reference population (Fig. 7). [18]
 
-![Mean joint-angle error for the learned forecast and the stationary comparator at the same horizon](figures/conditions.png)
+![Reported joint-angle error for the learned forecast and the stationary comparator at the same horizon](figures/conditions.png)
 
-**Figure 7.** Mean joint-angle error for the learned forecast and the stationary comparator at the same horizon. The category labels give the number of arm samples. The two motion subsets need not coincide. [18]
+**Figure 7.** Reported joint-angle error for the learned forecast and the stationary comparator at the same horizon. The category labels give the number of arm samples. The two motion subsets need not coincide. [18]
+
+Could the ranking reversal be peculiar to the final checkpoint? I repeated the horizon-30 comparison at every saved 10,000-step interval, including the separate gated exports for the first six checkpoints. At all 30 checkpoints the stored joint-error statistic favored holding still over the full sample and favored the learned predictor on the 187 moving arms. The moving-arm reduction relative to holding still ranged from 11.8% to 25.2%. These are repeated evaluations along one training run on the same evaluation design. They measure sensitivity to checkpoint choice and supply no independent training seeds. [18, 20]
 
 The image/state swap tests address a different failure. In the archived fixed-input diagnostic, forecasts with human images had motion-direction cosine between 0.66 and 0.94, while the range with robot images was −0.25 to 0.49. Separately, the ego-only model on robot frames scored −0.05 and −0.03 for the two arms at horizon eight, where the robot-trained model scored 0.81 and 0.77 on its training frames. These measurements are archived diagnostics, not held-out hardware outcomes. They nevertheless identify the appearance channel as an obstacle even before autonomous grasping is attempted. [5]
 
 The comparison on 150 robot episodes is informative for a different reason. A paired bootstrap of the ten evaluation episodes gave a 10.0% reduction on the geometric score, with a reported interval of 5.6–14.7% in favor of human initialization. The interval for improvement on moving-arm joint error included zero. All ten episodes appeared in the fine-tuning sets. Even a narrow interval for the first comparison quantifies variability of fit on these ten episodes. A transfer claim would additionally require new robot episodes or counted physical attempts with matched starting states. [5]
 
-An additional check traced anomalous Cartesian jumps backward through conversion. There were 811 gaps in time among 829 apparent jumps above 100 mm. In rows contiguous in time, the ratio of the scaled camera-translation jump to the tool-pose jump was near one at the median of the diagnosed raw events. Rotations at these events were usually small (median 2.7°). That combination points to the reconstructed translation as the main source of the observed jumps. Of the 55 very fast raw steps, 50 stayed displaced and five returned immediately. Treating them all as isolated spikes would handle the two cases inappropriately. The distinction matters if adjacent rows are used as a velocity label or to decide which action chunks should train the model. [20]
+An additional check traced anomalous Cartesian jumps backward through conversion. There were 811 gaps in time among 829 apparent jumps above 100 mm. In rows contiguous in time, the ratio of the scaled camera-translation jump to the tool-pose jump was near one at the median of the diagnosed raw events. Rotations at these events were usually small (median 2.7°). That combination points to the reconstructed translation as the main source of the observed jumps. Of the 55 very fast raw steps, 50 stayed displaced and five returned immediately. Treating them all as isolated spikes would handle the two cases inappropriately. The distinction matters if adjacent rows are used as a velocity label or to decide which action chunks should train the model. [21]
 
 ## Hardware execution and a single-arm approach study
 
@@ -199,7 +201,7 @@ Wearable demonstrations supported measurable bimanual trajectory prediction and 
 
 ## Data and code availability
 
-The episode manifest, split, held-out predictions, retargeting measurements, fine-tuning summaries and hardware cycle ledger are public. Raw demonstration datasets and trained checkpoints are unpublished. Research access to implementation may be requested through the repository. [15, 14, 18, 3, 4, 9] The accompanying script reproduces the quantitative comparisons from those files. [21]
+The episode manifest, split, held-out predictions, retargeting measurements, fine-tuning summaries and hardware cycle ledger are public. Raw demonstration datasets and trained checkpoints are unpublished. Research access to implementation may be requested through the repository. [15, 14, 18, 3, 4, 9] The accompanying script reproduces the quantitative comparisons from those files. [20]
 
 ## References
 
@@ -241,6 +243,6 @@ The episode manifest, split, held-out predictions, retargeting measurements, fin
 
 19. [J. H. Lee, “Wearable and robot trajectory kinematics,” project record, 2026.](https://github.com/physical-ai-robot-learning/egocentric-cube-stacking/blob/main/results/v3/ego_vs_robot/kinematic_summary.json)
 
-20. [J. H. Lee, “Timestamp gaps and raw SLAM jumps in the Cartesian corpus,” project record, 2026.](https://github.com/physical-ai-robot-learning/egocentric-cube-stacking/blob/main/results/v3/state_jump/STATE_JUMP_ROOT_CAUSE.md)
+20. [J. H. Lee, “Python script reproducing numerical comparisons from the public records,” project record, 2026.](https://github.com/physical-ai-robot-learning/egocentric-cube-stacking/blob/main/report/reproduce_tables.py)
 
-21. [J. H. Lee, “Python script reproducing numerical comparisons from the public records,” project record, 2026.](https://github.com/physical-ai-robot-learning/egocentric-cube-stacking/blob/main/report/reproduce_tables.py)
+21. [J. H. Lee, “Timestamp gaps and raw SLAM jumps in the Cartesian corpus,” project record, 2026.](https://github.com/physical-ai-robot-learning/egocentric-cube-stacking/blob/main/results/v3/state_jump/STATE_JUMP_ROOT_CAUSE.md)

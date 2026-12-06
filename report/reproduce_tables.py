@@ -22,6 +22,26 @@ def main():
         record = evaluation[population]["k30"]
         print(population, record["n"], round(record["fk_mm_p50"], 2),
               round(record["joint_mae_deg"], 2), round(record["zero_action_mae_deg"], 2))
+    # Earlier checkpoints store the gated results in a separate evaluation file.
+    reversals = 0
+    improvements = []
+    for step in range(10_000, 300_001, 10_000):
+        filename = f"{step:06d}.json"
+        record = json.loads((RESULTS / "eval" / filename).read_text())
+        gated = record if "motion_tcp" in record else json.loads(
+            (RESULTS / "eval_gated" / filename).read_text()
+        )
+        assert record["checkpoint"] == gated["checkpoint"] and record["samples"] == gated["samples"] == 399
+        population = record["k30"]
+        moving = gated["motion_tcp"]["k30"]
+        assert moving["n"] == 187 and population["zero_action_mae_deg"] > 0
+        gain = 100 * (1 - moving["joint_mae_deg"] / moving["zero_action_mae_deg"])
+        improvements.append(gain)
+        if gain > 0 and population["joint_mae_deg"] > population["zero_action_mae_deg"]:
+            reversals += 1
+    print(f"Ranking reversal: {reversals}/{len(improvements)} saved policies")
+    print(f"Moving-arm error reduction range: {min(improvements):.1f}% to {max(improvements):.1f}%")
+
     retarget = json.loads((RESULTS / "retarget_v2" / "compare_R30_heldout.json").read_text())
     task_relative = retarget["tr"]
     matched = task_relative["v2"]

@@ -18,6 +18,8 @@ Human demonstrations, 2× playback. Two clips come from training episodes and on
 
 I adapted BrikHMP18’s HandUMI with wrist IMUs, firmware and three modified parts. The collector and metric retargeting connect that rig to the robot. [Hardware attribution](#hardware-and-attribution) · [Reproduce the comparisons](report/reproduce_tables.py)
 
+The model's advantage on moving arms recurred across the full training archive. At 30 of 30 saved checkpoints, holding still had lower reported joint error on the full sample and higher error on the moving subset. The error reduction on moving arms ranged from 11.8% to 25.2%. These checkpoints belong to one training run. [Reproduce with Python](report/reproduce_tables.py) · [Held-out evaluation files](results/eval/)
+
 ## Reading guide
 
 [Result and status](#result-and-status) · [What stage 1 produces: arm trajectories from wrist-camera SLAM](#what-stage-1-produces-arm-trajectories-from-wrist-camera-slam) · [Results, limitations and history](#results-limitations-and-history) · [Hardware and attribution](#hardware-and-attribution) · [What is in this repository](#what-is-in-this-repository)
