@@ -1,6 +1,6 @@
 # Teaching a two-arm robot to stack cubes from wearable demonstrations
 
-I recorded a person stacking three cubes in six orders, reconstructed the motion of both wrists and converted it into actions for a dual-arm reBot. The project asks which parts of a human demonstration transfer when the camera viewpoint and arm kinematics change. [Technical report (PDF)](report/report_en.pdf) · [Dataset and evaluation](docs/results.md)
+I recorded a person stacking three cubes in six orders, reconstructed the motion of both wrists and converted it into actions for a dual-arm reBot. The project asks which parts of a human demonstration transfer when the camera viewpoint and arm kinematics change. [Paper on cross-embodiment cube stacking (PDF)](report/report_en.pdf) · [Dataset and evaluation](docs/results.md)
 
 ![Three human cube-stacking demonstrations captured with wearable grippers](media/demo_three_orders.gif)
 
